@@ -1,12 +1,18 @@
 # zero-crew-studio fork
 
-Este fork existe por **um** motivo: o provider do Instagram do Postiz não repassa
-a capa da mídia como `cover_url`, então um Reel só pode ter como capa um frame do
-próprio vídeo. Detalhe e evidência: [issue #1572](https://github.com/gitroomhq/postiz-app/issues/1572)
-e [PR #1864](https://github.com/gitroomhq/postiz-app/pull/1864) (upstream).
+## O que carregamos
 
-**O fork é temporário por construção.** Quando o PR for mergeado, o VPS volta pra
-imagem oficial e este branch morre. Consumidor: `zero-crew-studio` spec 032.
+| patch | por quê | upstream |
+|---|---|---|
+| `instagram.provider.ts` — repassa `m.thumbnail` como `cover_url` no Reel | sem ele a capa de um Reel só pode ser um frame do vídeo, e vídeo que abre em fade preto vira bloco preto no perfil | [issue #1572](https://github.com/gitroomhq/postiz-app/issues/1572) / [PR #1864](https://github.com/gitroomhq/postiz-app/pull/1864) |
+| `threads.provider.ts` — pede o escopo `threads_read_replies` | o loop de engajamento (zcs spec 026) lê respostas com este token; o upstream não pede o escopo | não proposto — é necessidade nossa, muda escopo de OAuth pra todo mundo |
+
+O segundo patch **era um `sed` dentro do contêiner em execução**, perdido a cada
+recriação de imagem e re-aplicado à mão pelo runbook desde 26/jul. Virou código
+aqui: é o tipo de coisa que o fork paga sozinho.
+
+**O fork é temporário por construção** — pelo menos na parte do Instagram: quando
+o PR entrar, o patch de capa sai daqui. Consumidor: `zero-crew-studio` spec 038.
 
 ## Branches
 

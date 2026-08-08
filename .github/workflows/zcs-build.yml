@@ -22,16 +22,19 @@ jobs:
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/postiz-app
       PROVIDER: libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts
+      THREADS: libraries/nestjs-libraries/src/integrations/social/threads.provider.ts
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       # Fail before spending 30 minutes building if a rebase silently dropped
-      # the patch this fork exists for.
+      # one of the patches this fork exists for.
       - name: Assert the fork's patches are present in the source
         run: |
           grep -q 'cover_url' "$PROVIDER" \
             || { echo "::error::cover_url patch missing from $PROVIDER"; exit 1; }
+          grep -q 'threads_read_replies' "$THREADS" \
+            || { echo "::error::threads_read_replies patch missing from $THREADS"; exit 1; }
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -59,6 +62,6 @@ jobs:
         run: |
           docker pull "$IMAGE:${{ github.ref_name }}"
           docker run --rm --entrypoint sh "$IMAGE:${{ github.ref_name }}" -c \
-            "grep -q 'cover_url' /app/$PROVIDER" \
-            || { echo "::error::image does not contain the cover_url patch"; exit 1; }
-          echo "patch present in $IMAGE:${{ github.ref_name }}"
+            "grep -q 'cover_url' /app/$PROVIDER && grep -q 'threads_read_replies' /app/$THREADS" \
+            || { echo "::error::image is missing one of the fork's patches"; exit 1; }
+          echo "patches present in $IMAGE:${{ github.ref_name }}"

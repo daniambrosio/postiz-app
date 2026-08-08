@@ -24,6 +24,10 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     'threads_content_publish',
     'threads_manage_replies',
     'threads_manage_insights',
+    // zero-crew-studio spec 026 reads replies through this token; upstream does
+    // not request the scope. Was a sed inside the running container until the
+    // fork existed, and it was lost on every image recreate.
+    'threads_read_replies',
     // 'threads_profile_discovery',
   ];
   override maxConcurrentJob = 2; // Threads has moderate rate limits
